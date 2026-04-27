@@ -1,0 +1,64 @@
+<odoo>
+
+    <record id="action_fleet_service_report" model="ir.actions.report">
+        <field name="name">Fleet Service Report</field>
+        <field name="model">fleet.service.record</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">fleet_service.report_fleet_service</field>
+        <field name="report_file">fleet_service.report_fleet_service</field>
+        <field name="binding_model_id" ref="model_fleet_service_record"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_fleet_service">
+
+        <t t-call="web.external_layout">
+            <t t-foreach="docs" t-as="o">
+
+                <h2>Service Report: <t t-esc="o.name"/></h2>
+
+                <p><strong>Vehicle:</strong> <t t-esc="o.vehicle_id.name"/></p>
+                <p><strong>Technician:</strong> <t t-esc="o.technician_id.name"/></p>
+                <p><strong>Date:</strong> <t t-esc="o.service_date"/></p>
+                <p><strong>Type:</strong> <t t-esc="o.service_type"/></p>
+                <p><strong>Cost:</strong> ₹ <t t-esc="o.cost"/></p>
+                <p><strong>State:</strong> <t t-esc="o.state"/></p>
+
+                <br/>
+
+                <table class="table table-sm">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Quantity</th>
+                            <th>Unit Price</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.service_line_ids" t-as="l">
+                            <tr>
+                                <td><t t-esc="l.description"/></td>
+                                <td><t t-esc="l.quantity"/></td>
+                                <td><t t-esc="l.unit_price"/></td>
+                                <td>
+                                    <t t-esc="l.quantity * l.unit_price"/>
+                                </td>
+                            </tr>
+                        </t>
+                    </tbody>
+
+                    <tfoot>
+                        <tr>
+                            <td colspan="3"><strong>Total</strong></td>
+                            <td><strong><t t-esc="o.total_lines_cost"/></strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+
+            </t>
+        </t>
+
+    </template>
+
+</odoo>

@@ -1,0 +1,32 @@
+<odoo>
+
+    <!-- ROOT MENU -->
+    <menuitem id="menu_fleet_service_root"
+        name="Fleet Service"
+        sequence="10"/>
+
+    <!-- SERVICE RECORDS -->
+    <menuitem id="menu_fleet_service_records"
+        name="Service Records"
+        parent="menu_fleet_service_root"
+        action="action_fleet_service"/>
+
+    <!-- CONFIGURATION -->
+    <menuitem id="menu_fleet_service_config"
+        name="Configuration"
+        parent="menu_fleet_service_root"
+        sequence="20"/>
+
+    <!-- TAGS -->
+    <record id="action_fleet_service_tag" model="ir.actions.act_window">
+        <field name="name">Service Tags</field>
+        <field name="res_model">fleet.service.tag</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+
+    <menuitem id="menu_fleet_service_tags"
+        name="Service Tags"
+        parent="menu_fleet_service_config"
+        action="action_fleet_service_tag"/>
+
+</odoo>

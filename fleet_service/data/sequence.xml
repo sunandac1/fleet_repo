@@ -1,0 +1,8 @@
+<odoo>
+    <record id="seq_fleet_service" model="ir.sequence">
+        <field name="name">Fleet Service</field>
+        <field name="code">fleet.service.seq</field>
+        <field name="prefix">SVC/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+</odoo>

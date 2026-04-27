@@ -1,0 +1,155 @@
+<odoo>
+
+    <record id="view_fleet_service_form" model="ir.ui.view">
+        <field name="name">fleet.service.record.form</field>
+        <field name="model">fleet.service.record</field>
+        <field name="arch" type="xml">
+            <form string="Service Record">
+
+                <header>
+                    <button name="action_start" type="object" string="Start"
+                        class="btn-primary"
+                        invisible="state != 'draft'"/>
+
+                    <button name="action_done" type="object" string="Done"
+                        class="btn-success"
+                        invisible="state != 'in_progress'"/>
+
+                    <button name="action_cancel" type="object" string="Cancel"
+                        class="btn-danger"
+                        invisible="state not in ['draft','in_progress']"/>
+
+                    <button name="action_reset_draft" type="object" string="Reset"
+                        invisible="state != 'cancelled'"/>
+
+                    <field name="state" widget="statusbar"
+                        statusbar_visible="draft,in_progress,done,cancelled"/>
+                </header>
+
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="vehicle_id"/>
+                        <field name="technician_id"/>
+                        <field name="service_date"/>
+                        <field name="service_type"/>
+                        <field name="cost"/>
+                        <field name="tag_ids" widget="many2many_tags"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Service Lines">
+                            <field name="service_line_ids">
+                                <tree editable="bottom">
+                                    <field name="description"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_price"/>
+                                </tree>
+                            </field>
+                        </page>
+
+                        <page string="Notes and Info">
+                            <field name="notes"/>
+                            <field name="is_expensive" readonly="1"/>
+                            <field name="duration_days" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+
+                <!-- Odoo 17 chatter -->
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
+
+            </form>
+        </field>
+    </record>
+
+
+    <record id="view_fleet_service_tree" model="ir.ui.view">
+        <field name="name">fleet.service.record.tree</field>
+        <field name="model">fleet.service.record</field>
+        <field name="arch" type="xml">
+            <tree decoration-danger="state == 'cancelled'"
+                  decoration-success="state == 'done'"
+                  decoration-warning="is_expensive and state not in ['done','cancelled']">
+
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="technician_id"/>
+                <field name="service_date"/>
+                <field name="service_type"/>
+                <field name="cost"/>
+                <field name="is_expensive"/>
+                <field name="state"/>
+
+            </tree>
+        </field>
+    </record>
+
+
+    <record id="view_fleet_service_kanban" model="ir.ui.view">
+        <field name="name">fleet.service.record.kanban</field>
+        <field name="model">fleet.service.record</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state">
+
+                <field name="name"/>
+                <field name="vehicle_id"/>
+                <field name="service_type"/>
+                <field name="cost"/>
+                <field name="state"/>
+
+                <templates>
+                    <t t-name="kanban-box">
+                        <div class="oe_kanban_card">
+                            <strong><field name="name"/></strong>
+                            <div><field name="vehicle_id"/></div>
+                            <div><field name="service_type"/></div>
+                            <div>INR <field name="cost"/></div>
+
+                            <div>
+                                <span class="badge bg-primary">
+                                    <field name="state"/>
+                                </span>
+                            </div>
+                        </div>
+                    </t>
+                </templates>
+
+            </kanban>
+        </field>
+    </record>
+
+
+<record id="view_fleet_service_search" model="ir.ui.view">
+    <field name="name">fleet.service.record.search</field>
+    <field name="model">fleet.service.record</field>
+    <field name="arch" type="xml">
+        <search>
+            <field name="name"/>
+            <field name="vehicle_id"/>
+            <field name="technician_id"/>
+
+            <filter string="Done Services" name="done_services" domain="[('state', '=', 'done')]"/>
+            <filter string="Expensive" name="expensive_services" domain="[('is_expensive', '=', True)]"/>
+
+            <separator/> <group expand="0" string="Group By">
+                <filter string="Service Type" name="groupby_service_type" context="{'group_by': 'service_type'}"/>
+                <filter string="State" name="groupby_state" context="{'group_by': 'state'}"/>
+                <filter string="Technician" name="groupby_technician" context="{'group_by': 'technician_id'}"/>
+                <filter string="Vehicle" name="groupby_vehicle" context="{'group_by': 'vehicle_id'}"/>
+            </group>
+        </search>
+    </field>
+</record>
+
+
+    <record id="action_fleet_service" model="ir.actions.act_window">
+        <field name="name">Service Records</field>
+        <field name="res_model">fleet.service.record</field>
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+</odoo>
